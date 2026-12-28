@@ -1,8 +1,25 @@
 # 热电偶与热电阻换算｜胜翼 WINWING
 
-[English](README.en.md) · v0.2.0 · [测温助手使用说明](SKILL.md) · [公式与来源](NOTICE.md) · [胜翼官网](https://www.szwin-wing.com/)
+[English](README.en.md) · v0.3.0 · [测温助手使用说明](SKILL.md) · [公式与来源](NOTICE.md) · [胜翼官网](https://www.szwin-wing.com/)
 
 **R、S、B 贵金属热电偶**和 E、J、K、N、T 型热电偶可在温度与毫伏之间双向换算。Pt100、Pt1000 支持温度与电阻双向换算。使用 Python 3.10+ 标准库，解压后进入含 `winwing.py` 的目录即可离线运行，无需账号。
+
+## v0.3.0 新增现场核对
+
+[插件对照和批处理教程](FIELD.md) · [多点样例](examples.json) · [读数排查](references/diagnosis.md) · [多点探头替代验证](references/selection.md)
+
+```console
+python winwing.py plan 0 1200 tc R 25 --tsv
+python winwing.py table tc S 0 --c 600 800 1000 --tsv
+python winwing.py difference error 0.4 -0.2
+python winwing.py mean 1.5 1.5 --common 0.3
+python winwing.py diagnose lag
+python winwing.py template probe
+```
+
+第一条生成 4–20 mA 回路五点表。去掉 `--tsv` 可查看每行实际调用的参数。`batch` 支持多点分行、单位换算、变送器与中控双量程复核。`template probe` 用于核对五个独立空间测点。
+
+热电偶反算仅识别真实端点及其 12 位有效数字显示值，不再放宽量程。线性回路禁止低于绝对零度的输入和外推结果。JSON 命令同时返回本库版本与构建号。
 
 ## 先试三种贵金属热电偶
 

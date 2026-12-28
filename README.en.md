@@ -1,6 +1,6 @@
 # WINWING Thermocouple & RTD Calculator
 
-[中文](README.md) · v0.2.0 · [Methods](NOTICE.md) · [MIT](LICENSE)
+[中文](README.md) · v0.3.0 · [Methods](NOTICE.md) · [MIT](LICENSE)
 
 Offline, standard-library Python 3.10+. Extract the complete archive and run from the directory containing `winwing.py`. The original single-value commands still work.
 
@@ -28,6 +28,24 @@ At a 0 °C reference the first three results are approximately 13.227965, 9.5870
 | Pt100, Pt1000 | −200 to 850 | same |
 
 Type B can give ambiguous readings near ambient. The 250 °C lower limit applies to the inferred hot junction only. Platinum inputs in ohms are net element resistances unless two individual lead values are supplied to `pt`. Do not subtract two leads on a three- or four-wire installation.
+
+## Field workflows
+
+```console
+python winwing.py plan 200 0 tc S 25 --tsv
+python winwing.py table pt 100 --c -50 0 100 --tsv
+python winwing.py difference error 0.4 -0.2
+python winwing.py mean 1.5 1.5 --common 0.3
+python winwing.py sweep 10 0 0.2 100 6
+python winwing.py diagnose list
+python winwing.py template list
+```
+
+The plan uses the temperatures at 4 and 20 mA in that order. The default test points are 4, 8, 12, 16 and 20 mA. Use `--ma` or `--c` to specify points. Omit `--tsv` for JSON with per-row arguments. Pipe [examples.json](examples.json) into `python winwing.py batch` for independent measurements, unit conversion and separate transmitter and control-room scales. Inspect `review` for rejected rows and warnings. See the [field guide](FIELD.md) in Chinese.
+
+Use `difference error` for signed deviations or `difference limit` for bounds. A common error source contributes once to a mean. The sweep takes tip diameter, final speed, St, installed natural frequency and starting speed, in that order. Events are listed in travel order.
+
+JSON includes this implementation’s own version and build, independent of the original connector. The inverse accepts the precise endpoint or its 12-significant-digit representation, with no tolerance outside that range. Temperatures below absolute zero are rejected even on extrapolation.
 
 ## Structured commands
 

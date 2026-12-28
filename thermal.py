@@ -17,31 +17,47 @@ def tc_mv(sensor, t):
     rows = SEGMENTS[sensor]
     check(t, MIN_C[sensor], rows[-1][0], "degC")
     coefficients = next(cs for end, cs in rows if t <= end)
-    uv = 0.0
+    mv = 0.0
     for coefficient in reversed(coefficients):
-        uv = uv * t + coefficient
+        mv = mv * t + coefficient
     if sensor == "K" and t > 0:
-        uv += 118.5976 * math.exp(-1.183432e-4 * (t - 126.9686)**2)
-    return uv / 1000
+        mv += 0.1185976 * math.exp(-1.183432e-4 * (t - 126.9686)**2)
+    return mv
 
 
 def k_mv(t):
     return tc_mv("K", t)
 
 
-def tc_c(sensor, signal, reference):
-    """Invert the difference directly to preserve rounded endpoint inputs."""
+def displayed(x):
+    """The connector serializes numeric fields with 12 significant digits."""
+    return 0.0 if abs(x) < 1e-13 else float(format(x, ".12g"))
+
+
+def tc_inverse(sensor, signal, reference):
+    """Return temperature and whether an endpoint display value was recognized."""
     offset = tc_mv(sensor, reference)
     lo = 250 if sensor == "B" else MIN_C[sensor]
     hi = SEGMENTS[sensor][-1][0]
-    unit = "mV (B inverse: 250 to 1820 degC)" if sensor == "B" else "mV"
-    # Rounding differs between evaluations in mV and microvolts.
-    # Preserve exact joins before bisection across rounded segments.
+
+    def curve(t):
+        return tc_mv(sensor, t) - offset
+
+    for edge in (lo, hi):
+        exact = curve(edge)
+        if signal == exact or signal == displayed(exact):
+            return float(edge), signal != exact
+    if sensor == "B" and signal < curve(lo):
+        raise ValueError("B inverse requires 250 to 1820 degC after compensation")
+    check(signal, curve(lo), curve(hi), "mV at current reference")
     for edge, _ in SEGMENTS[sensor][:-1]:
-        if signal == tc_mv(sensor, edge) - offset:
-            return float(edge)
-    return inverse(lambda t: tc_mv(sensor, t) - offset, signal, lo, hi, unit,
-                   endpoint_tol=5e-11)
+        if signal == curve(edge):
+            return float(edge), False
+    return inverse(curve, signal, lo, hi, "mV", ulps=0), False
+
+
+def tc_c(sensor, signal, reference):
+    return tc_inverse(sensor, signal, reference)[0]
 
 
 def pt_ohm(t, r0):
@@ -52,11 +68,11 @@ def pt_ohm(t, r0):
     return r0 * (1 + .0039083*t - 5.775e-7*t*t + cold)
 
 
-def inverse(curve, signal, low, high, unit, *, endpoint_tol=0.0):
+def inverse(curve, signal, low, high, unit, *, ulps=4):
     # Accept decimal representations of endpoints within floating-point noise.
     for edge in (low, high):
         limit = curve(edge)
-        if abs(signal - limit) <= max(endpoint_tol, 4 * math.ulp(limit)):
+        if abs(signal - limit) <= ulps * math.ulp(limit):
             return float(edge)
     check(signal, curve(low), curve(high), unit)
     if low <= 0 <= high and signal == curve(0):

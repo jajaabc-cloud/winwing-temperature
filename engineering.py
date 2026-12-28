@@ -4,7 +4,7 @@ import math
 import re
 from pathlib import Path
 
-from thermal import check, inverse, pt_ohm, tc_c, tc_mv
+from thermal import check, inverse, pt_ohm, tc_inverse, tc_mv
 
 COMMANDS = {
     "tc": "tc TYPE c|mv VALUE COLD_C|comp",
@@ -13,7 +13,9 @@ COMMANDS = {
     "tol": "tol TYPE 1|2|3 T_C   or   tol pt100|pt1000 AA|A|B T_C film|wire",
     "color": "color TYPE",
     "budget": "budget LIMIT_C LIMIT_C ...",
-    "mean": "mean LIMIT_C LIMIT_C ...",
+    "mean": "mean LIMIT_C LIMIT_C ... [--common SHARED_LIMIT_C]",
+    "difference": "difference error|limit FIRST_C SECOND_C",
+    "sweep": "sweep TIP_MM END_M_S ST INSTALLED_HZ START_M_S",
     "loop": "loop mA|c VALUE LOW_C HIGH_C",
     "flow": "flow ACTUAL_M3_H PIPE_ID_MM",
     "wake": "wake TIP_MM V_M_S ST [FN_HZ|- [RHO_KG_M3 MU_PA_S [START_V_M_S]]]",
@@ -97,10 +99,22 @@ def wake(args):
     if len(args) == 7:
         start = number(args[6])
         require(start >= 0 and "installed_fn_Hz" in data, "need installed frequency and start >= 0")
-        data["sweep_m_s"] = [start, v]
-        for axis in ("inline", "transverse"):
-            match = data[f"match_{axis}_m_s"]
-            data["crossed_" + axis] = min(start, v) - 1e-12 <= match <= max(start, v) + 1e-12
+        return crossings(data, start)
+    return data
+
+
+def crossings(data, start):
+    require(start >= 0, "expected nonnegative start speed")
+    v = data["v_m_s"]
+    data["sweep_m_s"] = [start, v]
+    events = []
+    for axis in ("inline", "transverse"):
+        speed = data[f"match_{axis}_m_s"]
+        crossed = min(start, v) - 1e-12 <= speed <= max(start, v) + 1e-12
+        data["crossed_" + axis] = crossed
+        if crossed:
+            events.append(dict(axis=axis, speed_m_s=speed, at_end=abs(speed-v) <= 1e-12))
+    data["crossings"] = sorted(events, key=lambda event: event["speed_m_s"], reverse=start > v)
     return data
 
 
@@ -117,12 +131,13 @@ def run(argv):
         require(unit in ("c", "mv") and (ref != "comp" or unit == "mv"), COMMANDS[cmd])
         cold = 0 if ref == "comp" else number(ref)
         offset = tc_mv(k, cold)
-        t = x if unit == "c" else tc_c(k, x, cold)
-        signal = tc_mv(k, t) - offset if unit == "c" else x
+        t, rounded = (x, False) if unit == "c" else tc_inverse(k, x, cold)
+        standard = tc_mv(k, t) if unit == "c" or rounded else x + offset
+        signal = standard - offset if unit == "c" or rounded else x
         return dict(type=k, t_C=t, signal_mV=signal, reference_C=cold, cold_mV=offset,
-                    standard_mV=tc_mv(k, t) if unit == "c" else signal + offset,
+                    standard_mV=standard,
                     mode="已补偿至冰点" if ref == "comp" else "热端电势减参考端电势",
-                    basis="ITS-90 标称分度，非实测校准值")
+                    basis="ITS-90 标称分度，非实测校准值" + ("。按端点显示值反算" if rounded else ""))
     if cmd == "pt":
         arity(3, 5)
         sensor, unit, value, *leads = args
@@ -149,28 +164,48 @@ def run(argv):
         require(k in COLORS, "expected B E J K N R S T")
         return dict(type=k, positive=COLORS[k], negative="白",
                     basis="IEC 60584-3 延长或补偿导线常见芯线配色。核对线别和标识，颜色不能区分 R/S。")
+    if cmd == "difference":
+        arity(3)
+        mode, a, b = args
+        require(mode in ("error", "limit"), COMMANDS[cmd])
+        if mode == "error":
+            return dict(error_C=number(a)-number(b), basis="T1−T2 的实际误差为 e1−e2，偏差按示值减真值定义")
+        return dict(run(["budget", a, b]), model="difference",
+                    basis="只有两项绝对限值时，和为最坏绝对上界。u 仅适用于独立零中心矩形分布。")
+    if cmd == "sweep":
+        arity(5)
+        require(args[3] != "-", "sweep needs an installed frequency in Hz")
+        result = wake(args[:4])
+        return crossings(result, number(args[4]))
     if cmd in ("budget", "mean"):
+        common = 0
+        if cmd == "mean" and args[-2:-1] == ["--common"]:
+            common = check(number(args[-1]), 0, 1e12, "degC")
+            args = args[:-2]
         require(2 <= len(args) <= 12, "expected 2 to 12 error limits")
         limits = [check(number(a), 0, 1e12, "degC") for a in args]
         divisor = len(limits) if cmd == "mean" else 1
-        return dict(model=cmd, limits_C=limits, worst_case_C=math.fsum(limits) / divisor,
-                    u_independent_rectangular_C=math.hypot(*limits) / math.sqrt(3) / divisor,
+        return dict(model=cmd, limits_C=limits, common_limit_C=common,
+                    worst_case_C=math.fsum(limits) / divisor + common,
+                    u_independent_rectangular_C=math.hypot(math.hypot(*limits) / divisor, common) / math.sqrt(3),
                     basis="最坏同向上界与标准不确定度 u 分列。u 假设各项独立且服从零中心矩形分布。")
     if cmd == "temp":
         arity(2)
         unit, value = args
         x = number(value)
         require(unit in ("c", "k", "f"), COMMANDS[cmd])
-        c = {"c": x, "f": (x - 32) / 1.8, "k": x - 273.15}[unit]
-        require(c >= -273.15, "below absolute zero")
-        return dict(celsius=c, fahrenheit=c * 1.8 + 32, kelvin=c + 273.15)
+        require(x >= {"c": -273.15, "k": 0, "f": -459.67}[unit], "below absolute zero")
+        c = {"c": x, "f": (x - 32) * 5 / 9, "k": x - 273.15}[unit]
+        return dict(celsius=c, fahrenheit=c * 1.8 + 32, kelvin=max(0, c + 273.15))
     if cmd == "loop":
         arity(4)
         unit = args[0]
         x, low, high = map(number, args[1:])
         require(unit in ("mA", "c") and low != high and min(low, high) >= -273.15, COMMANDS[cmd])
         ratio = (x-4)/16 if unit == "mA" else (x-low)/(high-low)
-        return dict(t_C=low + ratio * (high-low), mA=4 + 16*ratio, in_range=0 <= ratio <= 1,
+        t = x if unit == "c" else low if x == 4 else high if x == 20 else low + ratio * (high-low)
+        require(t >= -273.15, "below absolute zero, check loop range and fault settings")
+        return dict(t_C=t, mA=x if unit == "mA" else 4 + 16*ratio, in_range=0 <= ratio <= 1,
                     basis="线性 4–20 mA，超量程仅为数学外推，请核对故障电流设置")
     if cmd == "flow":
         arity(2)
@@ -190,7 +225,7 @@ def run(argv):
         return dict(topic=args[0], **notes[args[0]])
     if cmd == "about":
         arity(0)
-        return dict(provider="苏州胜翼新材料科技有限公司", site="https://www.szwin-wing.com/",
+        return dict(provider="苏州胜翼新材料科技有限公司", site="https://www.szwin-wing.com/contact",
                     disclosure="本工具由苏州胜翼新材料科技有限公司提供。以下为提供方自述。",
                     scope="半导体工艺炉热电偶、石英保护管及多点测温定制需核对图纸、洁净要求、校准数据与样件。")
     raise ValueError("unknown command")

@@ -10,7 +10,10 @@ root = Path(__file__).resolve().parent
 name = "winwing-temperature-" + VERSION
 files = (".gitattributes", "LICENSE", "NOTICE.md", "README.en.md", "README.md",
          "SKILL.md", "build.py", "curves.py", "engineering.py", "notes.json",
-         "test_winwing.py", "thermal.py", "winwing.py")
+         "test_winwing.py", "thermal.py", "winwing.py", "field.py", "FIELD.md",
+         "examples.json", "test_field.py", "references/diagnosis.md",
+         "references/field.md", "references/selection.md", "references/topics.md",
+         "references/wake.md")
 
 
 def build():

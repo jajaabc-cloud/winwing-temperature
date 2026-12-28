@@ -1,0 +1,7 @@
+[
+  {"row": 1, "channel": "A", "direction": "up", "command": ["tc", "K", "uV", "3096.00", 25]},
+  {"row": 2, "channel": "A", "direction": "down", "command": ["tc", "K", "mv", "3.096", 25]},
+  {"row": 3, "channel": "B", "command": ["pt", 100, "ohm", 102, 1, 1], "tx": [-50, 150], "measured_mA": 8, "dcs": [0, 200], "display_C": 49, "compare": true},
+  {"row": 4, "channel": "C", "command": ["pt", 1000, "kohm", "1.385055"]},
+  {"row": 5, "channel": "D", "command": ["loop", "uA", "12000", 150, -50]}
+]
