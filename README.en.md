@@ -1,39 +1,55 @@
 # WINWING Thermocouple & RTD Calculator
 
-[中文](README.md) · 0.1.0 · [WINWING](https://www.szwin-wing.com/)
+[中文](README.md) · v0.2.0 · [Methods](NOTICE.md) · [MIT](LICENSE)
 
-A Type K raw signal of 3.096 mV at a 25 °C reference gives **100.000293 °C**. Use `--ice` when the instrument already reports an ice-point equivalent.
-
-## Quick start
-
-Check nominal Type K and industrial platinum RTD readings offline. Extract the source ZIP, open a terminal beside winwing.py and use Python 3.10+ (standard library only). Substitute py -3 on Windows or python3 on Unix if needed.
+Offline, standard-library Python 3.10+. Extract the complete archive and run from the directory containing `winwing.py`. The original single-value commands still work.
 
 ```console
-python winwing.py --version
-python winwing.py K C 100 --ice
-python winwing.py K C 100 --cj 25
+python winwing.py R C 1200 --ice
+python winwing.py S C 1000 --ice
+python winwing.py B C 1200 --ice
+python winwing.py B mV 6.786427 --ice
 python winwing.py K mV 3.096 --cj 25
 python winwing.py Pt100 ohm 138.5055
 python winwing.py Pt1000 C -100
-python -B -m unittest -v
 ```
 
-## Ranges and units
+At a 0 °C reference the first three results are approximately 13.227965, 9.587098 and 6.786427 mV. Use `--ice` for a 0 °C reference or an already compensated signal. Use `--cj TEMP` for raw signals in mV with a known terminal temperature in °C. Forward output is E(hot) − E(terminal). Avoid double compensation. Keep all digits at endpoints.
 
-| Sensor | C input (°C) | Inverse input | Example |
-|---|---|---|---|
-| K | −270 to 1372 | mV with explicit reference | 100 °C gives about 4.096230 mV at ice reference |
-| Pt100 | −200 to 850 | 18.52008 to 390.481125 ohm | 138.5055 Ω gives about 100 °C |
-| Pt1000 | −200 to 850 | 185.2008 to 3904.81125 ohm | −100 °C gives about 602.5584 Ω |
+| Type | Forward range in °C | Inverse range in °C |
+|---|---:|---:|
+| R, S | −50 to 1768.1 | −50 to 1768.1 |
+| B | 0 to 1820 | 250 to 1820 |
+| E | −270 to 1000 | same |
+| J | −210 to 1200 | same |
+| K | −270 to 1372 | same |
+| N | −270 to 1300 | same |
+| T | −270 to 400 | same |
+| Pt100, Pt1000 | −200 to 850 | same |
 
-**Confirm compensation first.** Use `--ice` for 0 °C equivalent signals. Use `--cj 25` for raw signals with terminals at 25 °C. Both junctions must be in range. Raw voltage equals E(hot) − E(terminal). The ice range (approximately −6.457738 to 54.886364 mV) shifts by −E(terminal). Use full forward output at endpoints. Rounded examples can fall outside the accepted interval. At 25 °C terminals, 3.096 mV raw gives about 100.000293 °C. Check instrument settings before converting. Avoid double compensation and assumptions about error direction.
+Type B can give ambiguous readings near ambient. The 250 °C lower limit applies to the inferred hot junction only. Platinum inputs in ohms are net element resistances unless two individual lead values are supplied to `pt`. Do not subtract two leads on a three- or four-wire installation.
 
-## Limitations
+## Structured commands
 
-Confirm the sensor and wiring first. Use element resistance in ohms. Lead correction and calibration drift analysis are outside scope. Three-wire compensation depends on circuit design, terminal wiring and matched leads. Invalid units, nonfinite inputs, out-of-range values or missing reference mode exit with code 2. Output includes units (degC means °C). Digits do not imply measurement accuracy. Verify the sensor rating separately. Do not rely solely on this tool for calibration, compliance or safety controls.
+```console
+python winwing.py tc R c 1200 25
+python winwing.py tc S mv 9.587098 comp
+python winwing.py pt 100 ohm 102 1 1
+python winwing.py tol B 2 1200
+python winwing.py tol pt100 A 100 film
+python winwing.py color R
+python winwing.py temp f 32
+python winwing.py loop mA 12 -50 150
+python winwing.py budget 1.5 1.5
+python winwing.py mean 1.5 1.5
+python winwing.py flow 10 50
+python winwing.py wake 10 6 0.2 100 1000 0.001 0
+python winwing.py note list
+python winwing.py --help
+```
 
-[Methods and citation](NOTICE.md) · [Test vectors](test_winwing.py) · [MIT](LICENSE)
+JSON results contain `ok`, `version` and `data`. Invalid inputs exit with code 2. The 32 field notes and some result descriptions are in Chinese. The `comp` argument is for mV already referenced to 0 °C. Check cable markings as R and S share colors. Use `budget` for additive errors or `mean` for an equal-weight mean. Reported standard uncertainties assume independent centered rectangular distributions.
 
-Rebuild the source ZIP with `python -B build.py` from UTF-8 files with LF line endings.
+`flow` takes actual m³/h and internal diameter in mm. The mean velocity does not determine local flow. `wake` takes tip diameter (mm), local velocity (m/s), specified Strouhal number and optionally installed natural frequency (Hz), density (kg/m³), dynamic viscosity (Pa·s) and initial velocity (m/s). Frequency crossings alone cannot establish safety or compliance.
 
-热电偶与热电阻换算｜胜翼 WINWING · 苏州胜翼新材料科技有限公司
+Values are nominal. Verify actual ratings, wiring and calibration before use. Run `python -B -m unittest -v` to test or `python -B build.py` to reproduce the source ZIP.

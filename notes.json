@@ -1,0 +1,194 @@
+{
+  "heat-transfer": {
+    "title": "探头与介质温度",
+    "principle": "探头反映敏感元件的温度。流体换热、沿杆导热和辐射共同决定读数。",
+    "check": "在同一稳定边界下比较不同插深和附近壁温，先分离安装偏差。",
+    "reference": "https://www.szwin-wing.com/knowledge/heat-transfer"
+  },
+  "seebeck": {
+    "title": "热电偶原理",
+    "principle": "两种材料沿温度梯度产生的热电效应形成回路电势，读数与两端温度及材料有关。",
+    "check": "先核对分度号、极性和参考端，再从电势反算。",
+    "reference": "https://www.szwin-wing.com/knowledge/seebeck"
+  },
+  "cold-junction": {
+    "title": "冷端补偿",
+    "principle": "裸毫伏信号应加上参考端相对于 0 °C 的同型电势，再用分度函数反算。",
+    "check": "先问仪表是否已经补偿以及铜线过渡点在哪。不要把参考温度直接加到反算结果上。",
+    "reference": "https://www.szwin-wing.com/knowledge/cold-junction"
+  },
+  "resistance": {
+    "title": "热电阻与自热",
+    "principle": "测量电流通过元件产生 I²R 功耗。相同电流下 Pt1000 的发热功率约为 Pt100 的十倍，温升还与散热有关。",
+    "check": "核实测量电流、散热环境及探头耗散常数。",
+    "reference": "https://www.szwin-wing.com/knowledge/resistance"
+  },
+  "lead-resistance": {
+    "title": "引线误差",
+    "principle": "两线测得元件阻值加往返引线。三线补偿依赖接法和引线匹配。四线将激励和测压分开，可大幅减小线阻影响。",
+    "check": "先确认仪表接法，三线或四线不能直接减两根线阻。 三线补偿还须核对仪表电路和端子。",
+    "reference": "https://www.szwin-wing.com/knowledge/lead-resistance"
+  },
+  "tc-section": {
+    "title": "热电偶结构",
+    "principle": "铠装偶一般用金属护套和压实绝缘粉。接壳结热路径短，绝缘结更利于通道电隔离。",
+    "check": "按漏电要求、接地方式、弯曲半径和有效插深选型。",
+    "reference": "https://www.szwin-wing.com/knowledge/tc-section"
+  },
+  "rtd-section": {
+    "title": "热电阻结构",
+    "principle": "薄膜和绕线元件的敏感长度、应变及热循环表现可能不同。",
+    "check": "按元件结构确认等级适用温区，再看成品规格和校准点。",
+    "reference": "https://www.szwin-wing.com/knowledge/rtd-section"
+  },
+  "immersion": {
+    "title": "插入深度",
+    "principle": "插入不足时环境和固定座可能通过沿杆导热影响读数。测孔过大或触底不稳也会改变热接触。",
+    "check": "在受控试验条件下改变插深并等待读数稳定，检查是否出现稳定区。不要带压拆装。",
+    "reference": "https://www.szwin-wing.com/knowledge/immersion"
+  },
+  "response-time": {
+    "title": "升温时偏低",
+    "principle": "若只在升温时偏低，保温后收敛，先查时间常数、测孔贴合与仪表滤波。一阶模型达到阶跃量的 63.2% 约需一个时间常数，90% 约需 2.303 倍。",
+    "check": "同步比较升温、稳态和降温曲线。先对齐两个通道的时间戳和滤波设置。 一般升温曲线不能直接给出阶跃响应时间常数。",
+    "reference": "https://www.szwin-wing.com/knowledge/response-time"
+  },
+  "its-90": {
+    "title": "温标",
+    "principle": "ITS-90 通过定义固定点和分温区的内插方法实现。工业标称分度与单支标准器的校准函数用途不同。",
+    "check": "明确温区和仪器类型，不能直接拿名义函数代替证书系数。",
+    "reference": "https://www.szwin-wing.com/knowledge/its-90"
+  },
+  "traceability": {
+    "title": "溯源",
+    "principle": "溯源需要有文件记录的连续校准链，每一步都对不确定度有贡献。",
+    "check": "核对标准器编号、证书、量程、方法、校准时间和使用条件。",
+    "reference": "https://www.szwin-wing.com/knowledge/traceability"
+  },
+  "fixed-points": {
+    "title": "固定点",
+    "principle": "两相共存可提供可复现的温度平台，观察到平缓读数仍须排除非平衡、杂质和浸没影响。",
+    "check": "结合温坪曲线、重复性和测量深度判断。",
+    "reference": "https://www.szwin-wing.com/knowledge/fixed-points"
+  },
+  "sprt": {
+    "title": "标准铂电阻",
+    "principle": "标准铂电阻按电阻比、ITS-90 对应温区参考函数和本支偏差函数求温度。工业 Pt100 标称曲线不能替代。",
+    "check": "需水三相点电阻、适用分温区、系数、测量电流及有效证书。本版不作证书级反算。",
+    "reference": "https://www.szwin-wing.com/knowledge/sprt"
+  },
+  "reference-tc": {
+    "title": "标准热电偶",
+    "principle": "标准 S 型应按证书规定的函数、单位和符号求修正。标称毫伏值只用于初核。",
+    "check": "先确认修正对象是电势还是温度、参考端处理和证书范围。",
+    "reference": "https://www.szwin-wing.com/knowledge/reference-tc"
+  },
+  "choose-method": {
+    "title": "方法选择",
+    "principle": "校准给出示值关系和不确定度，作符合性判定另需适用要求与判定规则。",
+    "check": "核实器型、任务、委托范围、规程版本和实验室能力。",
+    "reference": "https://www.szwin-wing.com/knowledge/choose-method"
+  },
+  "tc-comparison": {
+    "title": "热电偶比较",
+    "principle": "比较炉的轴向温差或漂移会混入探头偏差。应在相近等温位置交替读取标准与被测信号。",
+    "check": "保留读数时刻、插深、极性和参考端条件，检查是否重复补偿。",
+    "reference": "https://www.szwin-wing.com/knowledge/tc-comparison"
+  },
+  "rtd-comparison": {
+    "title": "热电阻比较",
+    "principle": "恒温槽中对比时，要让有效感温段处于均匀区，接线错误和自热可能使稳定读数仍偏高。",
+    "check": "记录线制、激励电流、浸深、标准器和槽稳定性。",
+    "reference": "https://www.szwin-wing.com/knowledge/rtd-comparison"
+  },
+  "certificate": {
+    "title": "修正值方向",
+    "principle": "若证书定义示值误差为示值减参考值，修正值就是其相反数。示值高 0.3 °C 时应减 0.3 °C。",
+    "check": "先核对证书定义与温点。不要对已写入变送器的修正重复扣减。",
+    "reference": "https://www.szwin-wing.com/knowledge/certificate"
+  },
+  "polynomial": {
+    "title": "曲线拟合",
+    "principle": "增加阶数可能使训练残差更小，也可能扩大点间偏差。",
+    "check": "留出独立温点检查残差、端部趋势和单调性，不向证书外推。",
+    "reference": "https://www.szwin-wing.com/knowledge/polynomial"
+  },
+  "cvd": {
+    "title": "单支 CVD",
+    "principle": "工业铂电阻常用 R₀、A、B 及负温段的 C 描述。单支系数拟合需要覆盖实际温区的实测数据。",
+    "check": "只有正温数据时不能辨识负温 C 系数。核实仪表支持的系数格式。",
+    "reference": "https://www.szwin-wing.com/knowledge/cvd"
+  },
+  "transmitter": {
+    "title": "探头与变送器匹配",
+    "principle": "先核对传感器类型、线制、温标、量程，再看变送器能否录入单支系数。把系数录入不兼容的字段会产生系统偏差。",
+    "check": "用未参与拟合的温点复核端到端误差，分别保留输入与电流输出记录。",
+    "reference": "https://www.szwin-wing.com/knowledge/transmitter"
+  },
+  "loop-correction": {
+    "title": "热电偶回路修正",
+    "principle": "热端误差、冷端传感器偏差、补偿导线与输出零点影响不同。",
+    "check": "先用已知参考端和标准信号核对输入链，再看输出。不要用一个零点修正覆盖整个温区。",
+    "reference": "https://www.szwin-wing.com/knowledge/loop-correction"
+  },
+  "uncertainty": {
+    "title": "测量不确定度",
+    "principle": "允差、实测偏差和不确定度的含义不同。证书若给扩展不确定度 U 及包含因子 k，则相应标准不确定度为 U/k。",
+    "check": "区分重复性、分辨力和标准器贡献，避免重复计入。",
+    "reference": "https://www.szwin-wing.com/knowledge/uncertainty"
+  },
+  "combined-uncertainty": {
+    "title": "合成不确定度",
+    "principle": "各项先换至同一输出量的标准不确定度，独立时按平方和开根号。相关时需加入协方差项。",
+    "check": "仅有误差限时先报最坏同向之和，声明分布、相关性之后再作统计估算。 等权均值需对各输入乘以 1/n，标准不确定度 u 和最坏上界应分开报告。",
+    "reference": "https://www.szwin-wing.com/knowledge/combined-uncertainty"
+  },
+  "vortex": {
+    "title": "尾流频率",
+    "principle": "横流绕过套管产生周期性激励，横向频率按 St·v/D 估算，顺流激励常取其两倍。",
+    "check": "用套管端部外径和安装状态下固有频率。启动和降速也可能经过交会点。 截面平均流速不能确定局部流速，空气中固有频率不能替代在役值。",
+    "reference": "https://www.szwin-wing.com/knowledge/vortex"
+  },
+  "thermowell-wfc": {
+    "title": "校核边界",
+    "principle": "频率比只覆盖一部分问题。几何、支承、附加质量、温度下材料性能、静应力、交变应力与外压均需单独核实。",
+    "check": "先确认整棒机加工适用性。管材焊制保护管不可直接套用整棒标准。完整计算需受控图纸和工况。",
+    "reference": "https://www.szwin-wing.com/knowledge/thermowell-wfc"
+  },
+  "ip-code": {
+    "title": "防护等级",
+    "principle": "IP 代码中第一位涉及固体异物及接近危险部件，第二位涉及进水条件。",
+    "check": "按整套安装条件和试验文件核实，不能用 IP 等级推定防爆适用。",
+    "reference": "https://www.szwin-wing.com/knowledge/ip-code"
+  },
+  "ex-marking": {
+    "title": "防爆标志",
+    "principle": "防爆选型需要完整铭牌、证书及特殊使用条件。",
+    "check": "请有资质人员结合危险区域划分核验，不据局部标记给出投用结论。",
+    "reference": "https://www.szwin-wing.com/knowledge/ex-marking"
+  },
+  "tc-challenge": {
+    "title": "热电偶校准排错",
+    "principle": "把差异拆成炉温变化、参考端处理、偶丝不均匀性和读数链条，逐项保留对照。",
+    "check": "优先核对原始毫伏、时间对称的标准读数和参考端记录，不能补造实测数据。",
+    "reference": "https://www.szwin-wing.com/knowledge/tc-challenge"
+  },
+  "rtd-challenge": {
+    "title": "热电阻校准排错",
+    "principle": "读数波动与系统偏差需要分别检查。改变测量电流后偏差若与电流平方相关，可关注自热。",
+    "check": "复核接法、引线平衡和稳定条件。保留原始测量记录。",
+    "reference": "https://www.szwin-wing.com/knowledge/rtd-challenge"
+  },
+  "insulation": {
+    "title": "绝缘材料",
+    "principle": "压实矿物粉和多孔陶瓷管均可隔离偶丝。高温漏电、吸潮或污染可能改变回路表现。",
+    "check": "核对绝缘测试条件和封端状态，测试前按设备要求隔离电子模块。",
+    "reference": "https://www.szwin-wing.com/knowledge/insulation"
+  },
+  "sheath-materials": {
+    "title": "护套选材",
+    "principle": "先按介质和气氛排除不相容材料，再看洁净要求、热冲击、温度、几何和机械载荷。",
+    "check": "半导体设备还需核对污染控制、材料批次、清洗和包装规范，不能仅按最高温度替换。",
+    "reference": "https://www.szwin-wing.com/knowledge/sheath-materials"
+  }
+}

@@ -9,7 +9,8 @@ from winwing import VERSION
 root = Path(__file__).resolve().parent
 name = "winwing-temperature-" + VERSION
 files = (".gitattributes", "LICENSE", "NOTICE.md", "README.en.md", "README.md",
-         "build.py", "test_winwing.py", "winwing.py")
+         "SKILL.md", "build.py", "curves.py", "engineering.py", "notes.json",
+         "test_winwing.py", "thermal.py", "winwing.py")
 
 
 def build():
